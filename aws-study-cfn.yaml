@@ -30,7 +30,6 @@ Parameters:
     Type: String
     NoEcho: true
     MinLength: 8
-    Default: 12345678
 
 # ---------- VPC ----------
 Resources:
@@ -206,6 +205,15 @@ Resources:
       Targets:
         - Id: !Ref WebInstance
           Port: 80
+      HealthCheckProtocol: HTTP
+      HealthCheckPort: traffic-port
+      HealthCheckPath: /
+      HealthCheckIntervalSeconds: 30
+      HealthCheckTimeoutSeconds: 5
+      HealthyThresholdCount: 5
+      UnhealthyThresholdCount: 2
+      Matcher:
+        HttpCode: "200,301,302"
       Tags:
         - Key: Name
           Value: aws-study-alb-tg
@@ -235,10 +243,6 @@ Resources:
           FromPort: 80
           ToPort: 80
           SourceSecurityGroupId: !Ref AlbSecurityGroup
-        - IpProtocol: tcp
-          FromPort: 443
-          ToPort: 443
-          CidrIp: 0.0.0.0/0
 
   WebInstance:
     Type: AWS::EC2::Instance
